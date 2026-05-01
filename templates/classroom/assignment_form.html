@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} — Class{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card border-0 shadow rounded-4">
+      <div class="card-header bg-warning text-dark rounded-top-4 py-3">
+        <h4 class="mb-0"><i class="fas fa-tasks me-2"></i>{{ title }}</h4>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-warning rounded-pill">
+              <i class="fas fa-save me-2"></i>Save Assignment
+            </button>
+            <a href="{% url 'assignment_list' classroom.pk %}" class="btn btn-outline-secondary rounded-pill">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

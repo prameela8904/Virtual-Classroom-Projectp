@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Profile — Class{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow border-0 rounded-4">
+      <div class="card-header bg-primary text-white rounded-top-4 py-3">
+        <h4 class="mb-0"><i class="fas fa-user-edit me-2"></i>Edit Profile</h4>
+      </div>
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+          {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" class="rounded-circle me-3" width="80" height="80" style="object-fit:cover;">
+          {% else %}
+            <div class="avatar-placeholder rounded-circle me-3 d-flex align-items-center justify-content-center"
+                 style="width:80px;height:80px;background:#e9ecef;font-size:2rem;">
+              <i class="fas fa-user text-secondary"></i>
+            </div>
+          {% endif %}
+          <div>
+            <h5 class="mb-0">{{ request.user.get_full_name|default:request.user.username }}</h5>
+            <span class="badge bg-primary">{{ profile.role|title }}</span>
+          </div>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save Changes</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

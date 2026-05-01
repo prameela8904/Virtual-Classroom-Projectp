@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Materials — {{ classroom.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h4 class="fw-bold mb-0"><i class="fas fa-folder-open me-2 text-success"></i>Materials</h4>
+    <small class="text-muted">{{ classroom.name }}</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'classroom_detail' classroom.pk %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+      <i class="fas fa-arrow-left me-1"></i>Back
+    </a>
+    {% if is_teacher %}
+    <a href="{% url 'material_create' classroom.pk %}" class="btn btn-success btn-sm rounded-pill">
+      <i class="fas fa-plus me-1"></i>Add Material
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+{% if materials %}
+<div class="row g-3">
+  {% for material in materials %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-start gap-3">
+          <div class="material-icon rounded-3 p-2 text-center" style="min-width:48px;background:#e8f5e9;">
+            {% if material.material_type == 'document' %}<i class="fas fa-file-pdf text-danger fs-4"></i>
+            {% elif material.material_type == 'video' %}<i class="fas fa-video text-primary fs-4"></i>
+            {% elif material.material_type == 'link' %}<i class="fas fa-link text-info fs-4"></i>
+            {% else %}<i class="fas fa-sticky-note text-warning fs-4"></i>{% endif %}
+          </div>
+          <div class="flex-grow-1">
+            <h6 class="fw-bold mb-1">{{ material.title }}</h6>
+            <p class="text-muted small mb-2">{{ material.description|truncatewords:10 }}</p>
+            <span class="badge bg-light text-dark border">{{ material.get_material_type_display }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer border-0 bg-transparent pt-0 pb-3 px-4">
+        <div class="d-flex gap-2">
+          {% if material.file %}
+          <a href="{{ material.file.url }}" class="btn btn-success btn-sm rounded-pill flex-grow-1" target="_blank">
+            <i class="fas fa-download me-1"></i>Download
+          </a>
+          {% elif material.url %}
+          <a href="{{ material.url }}" class="btn btn-info btn-sm rounded-pill flex-grow-1 text-white" target="_blank">
+            <i class="fas fa-external-link-alt me-1"></i>Open Link
+          </a>
+          {% endif %}
+          {% if is_teacher %}
+          <a href="{% url 'material_edit' material.pk %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+            <i class="fas fa-edit"></i>
+          </a>
+          <a href="{% url 'material_delete' material.pk %}" class="btn btn-outline-danger btn-sm rounded-pill">
+            <i class="fas fa-trash"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+  <h5 class="text-muted">No materials yet</h5>
+  {% if is_teacher %}
+    <a href="{% url 'material_create' classroom.pk %}" class="btn btn-success rounded-pill mt-2">Add First Material</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

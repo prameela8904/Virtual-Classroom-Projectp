@@ -1,0 +1,65 @@
+/* ── Global ─────────────────────────────────────────────────── */
+body {
+  background-color: #f0f2f5;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+
+/* ── Auth Pages ─────────────────────────────────────────────── */
+.auth-icon { animation: bounceIn .6s ease; }
+@keyframes bounceIn {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+/* ── Cards ──────────────────────────────────────────────────── */
+.card { transition: transform .2s ease, box-shadow .2s ease; }
+.hover-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12) !important;
+}
+.classroom-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.1) !important;
+}
+
+/* ── Navbar ─────────────────────────────────────────────────── */
+.navbar { border-bottom: 1px solid rgba(255,255,255,.1); }
+.navbar-brand { font-size: 1.4rem; letter-spacing: -.5px; }
+
+/* ── Badges & Alerts ────────────────────────────────────────── */
+.badge { font-weight: 500; }
+.alert { border-left: 4px solid; }
+.alert-success { border-left-color: #198754; }
+.alert-danger   { border-left-color: #dc3545; }
+.alert-warning  { border-left-color: #ffc107; }
+.alert-info     { border-left-color: #0dcaf0; }
+
+/* ── Buttons ────────────────────────────────────────────────── */
+.btn { font-weight: 500; }
+.btn-primary   { background: linear-gradient(135deg,#0d6efd,#0a58ca); border:none; }
+.btn-success   { background: linear-gradient(135deg,#198754,#146c43); border:none; }
+.btn-warning   { background: linear-gradient(135deg,#ffc107,#e0a800); border:none; }
+.btn-danger    { background: linear-gradient(135deg,#dc3545,#b02a37); border:none; }
+
+/* ── Dashboard Hero ─────────────────────────────────────────── */
+.dashboard-hero { box-shadow: 0 4px 20px rgba(13,110,253,.3); }
+
+/* ── List Group ─────────────────────────────────────────────── */
+.list-group-item-action:hover { background: #f8f9fa; }
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .dashboard-hero h2 { font-size: 1.4rem; }
+  .card-body { padding: 1rem !important; }
+}

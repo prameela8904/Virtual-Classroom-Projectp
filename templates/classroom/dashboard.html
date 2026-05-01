@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — Class{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="dashboard-hero rounded-4 p-4 mb-4 text-white"
+     style="background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">
+        <i class="fas fa-sun me-2"></i>Welcome, {{ request.user.first_name|default:request.user.username }}!
+      </h2>
+      <p class="mb-0 opacity-75">
+        {% if profile.is_teacher %}Manage your classrooms and track student progress.
+        {% else %}Access your classes, assignments, and materials.{% endif %}
+      </p>
+    </div>
+    {% if profile.is_teacher %}
+      <a href="{% url 'classroom_create' %}" class="btn btn-light btn-lg rounded-pill fw-semibold">
+        <i class="fas fa-plus me-2"></i>New Classroom
+      </a>
+    {% else %}
+      <a href="{% url 'join_classroom' %}" class="btn btn-light btn-lg rounded-pill fw-semibold">
+        <i class="fas fa-sign-in-alt me-2"></i>Join a Class
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Stats Row (Teacher) -->
+{% if profile.is_teacher %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm rounded-4 text-center p-3">
+      <div class="fs-1 text-primary"><i class="fas fa-chalkboard"></i></div>
+      <div class="fs-3 fw-bold">{{ classrooms.count }}</div>
+      <div class="text-muted small">Total Classes</div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm rounded-4 text-center p-3">
+      <div class="fs-1 text-success"><i class="fas fa-users"></i></div>
+      <div class="fs-3 fw-bold">{{ total_students }}</div>
+      <div class="text-muted small">Total Students</div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm rounded-4 text-center p-3">
+      <div class="fs-1 text-warning"><i class="fas fa-file-alt"></i></div>
+      <div class="fs-3 fw-bold">{{ recent_submissions|length }}</div>
+      <div class="text-muted small">Recent Submissions</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Classrooms Grid -->
+<h4 class="fw-bold mb-3">
+  {% if profile.is_teacher %}<i class="fas fa-chalkboard me-2 text-primary"></i>My Classrooms
+  {% else %}<i class="fas fa-graduation-cap me-2 text-primary"></i>Enrolled Classes{% endif %}
+</h4>
+
+{% if classrooms %}
+<div class="row g-4 mb-5">
+  {% for classroom in classrooms %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 border-0 shadow-sm rounded-4 classroom-card">
+      <div class="card-header border-0 rounded-top-4 py-3" style="background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="fw-bold mb-0" style="color:black;">{{ classroom.name }}</h5>
+            <small style="color:#333;">{{ classroom.subject }}</small>
+          </div>
+          <span class="badge bg-white text-dark">{{ classroom.student_count }} students</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="small mb-3" style="color:black;">{{ classroom.description|default:"No description provided."|truncatewords:15 }}</p>
+        {% if profile.is_teacher %}
+        <div class="mb-2">
+          <span class="badge bg-light text-dark border">
+            <i class="fas fa-key me-1"></i>Code: <strong>{{ classroom.class_code }}</strong>
+          </span>
+        </div>
+        {% else %}
+        <p class="small text-muted mb-2">
+          <i class="fas fa-chalkboard-teacher me-1"></i>{{ classroom.teacher.get_full_name|default:classroom.teacher.username }}
+        </p>
+        {% endif %}
+      </div>
+      <div class="card-footer border-0 bg-transparent pt-0 pb-3 px-3">
+        <a href="{% url 'classroom_detail' classroom.pk %}" class="btn btn-primary btn-sm rounded-pill w-100">
+          <i class="fas fa-arrow-right me-1"></i>Open Classroom
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fas fa-chalkboard-teacher fa-4x text-muted mb-3"></i>
+  <h5 class="text-muted">No classrooms yet</h5>
+  <p class="text-muted">
+    {% if profile.is_teacher %}Create your first classroom to get started!
+    {% else %}Join a classroom using a class code from your teacher.{% endif %}
+  </p>
+</div>
+{% endif %}
+
+<!-- Pending Assignments (Student) -->
+{% if profile.is_student and pending_assignments %}
+<h4 class="fw-bold mb-3"><i class="fas fa-tasks me-2 text-warning"></i>Pending Assignments</h4>
+<div class="list-group shadow-sm rounded-4 mb-4">
+  {% for assignment in pending_assignments %}
+  <a href="{% url 'assignment_detail' assignment.pk %}" class="list-group-item list-group-item-action border-0 py-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h6 class="mb-0 fw-semibold">{{ assignment.title }}</h6>
+        <small class="text-muted">{{ assignment.classroom.name }}</small>
+      </div>
+      <div class="text-end">
+        <span class="badge bg-warning text-dark">Due {{ assignment.due_date|date:"M d" }}</span>
+        <div class="small text-muted mt-1">{{ assignment.total_marks }} marks</div>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Recent Submissions (Teacher) -->
+{% if profile.is_teacher and recent_submissions %}
+<h4 class="fw-bold mb-3"><i class="fas fa-inbox me-2 text-success"></i>Recent Submissions</h4>
+<div class="list-group shadow-sm rounded-4">
+  {% for submission in recent_submissions %}
+  <a href="{% url 'grade_submission' submission.pk %}" class="list-group-item list-group-item-action border-0 py-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h6 class="mb-0 fw-semibold">{{ submission.student.get_full_name|default:submission.student.username }}</h6>
+        <small class="text-muted">{{ submission.assignment.title }} — {{ submission.assignment.classroom.name }}</small>
+      </div>
+      <div class="text-end">
+        {% if submission.is_graded %}
+          <span class="badge bg-success">Graded {{ submission.marks }}/{{ submission.assignment.total_marks }}</span>
+        {% else %}
+          <span class="badge bg-warning text-dark">Needs Grading</span>
+        {% endif %}
+        <div class="small text-muted mt-1">{{ submission.submitted_at|date:"M d, H:i" }}</div>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

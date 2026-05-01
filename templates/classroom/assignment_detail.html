@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ assignment.title }} — Class{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <!-- Assignment Info -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-warning text-dark rounded-top-4 py-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h4 class="fw-bold mb-0">{{ assignment.title }}</h4>
+            <small>{{ classroom.name }} · {{ classroom.subject }}</small>
+          </div>
+          {% if is_teacher %}
+          <div class="d-flex gap-2">
+            <a href="{% url 'assignment_edit' assignment.pk %}" class="btn btn-sm btn-light rounded-pill">
+              <i class="fas fa-edit"></i>
+            </a>
+            <a href="{% url 'assignment_delete' assignment.pk %}" class="btn btn-sm btn-danger rounded-pill">
+              <i class="fas fa-trash"></i>
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3 mb-3">
+          <div class="col-sm-4 text-center">
+            <div class="text-muted small">Due Date</div>
+            <div class="fw-semibold {% if assignment.due_date < now %}text-danger{% endif %}">
+              {{ assignment.due_date|date:"M d, Y H:i" }}
+            </div>
+          </div>
+          <div class="col-sm-4 text-center">
+            <div class="text-muted small">Total Marks</div>
+            <div class="fw-semibold">{{ assignment.total_marks }}</div>
+          </div>
+          <div class="col-sm-4 text-center">
+            <div class="text-muted small">Status</div>
+            <span class="badge bg-{% if assignment.status == 'active' %}success{% else %}secondary{% endif %}">
+              {{ assignment.status|title }}
+            </span>
+          </div>
+        </div>
+        <hr>
+        <h6 class="fw-bold">Description</h6>
+        <p class="text-muted">{{ assignment.description }}</p>
+        {% if assignment.attachment %}
+        <a href="{{ assignment.attachment.url }}" class="btn btn-outline-primary btn-sm rounded-pill" target="_blank">
+          <i class="fas fa-paperclip me-1"></i>Download Attachment
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Student Submission -->
+    {% if is_student %}
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-light rounded-top-4 py-3">
+        <h5 class="fw-bold mb-0"><i class="fas fa-upload me-2"></i>Your Submission</h5>
+      </div>
+      <div class="card-body p-4">
+        {% if submission %}
+          <div class="alert alert-success rounded-3">
+            <i class="fas fa-check-circle me-2"></i>
+            Submitted on {{ submission.submitted_at|date:"M d, Y H:i" }}
+          </div>
+          {% if submission.content %}
+            <h6 class="fw-bold">Your Answer:</h6>
+            <p class="text-muted">{{ submission.content }}</p>
+          {% endif %}
+          {% if submission.file %}
+            <a href="{{ submission.file.url }}" class="btn btn-outline-primary btn-sm rounded-pill" target="_blank">
+              <i class="fas fa-file me-1"></i>View Submitted File
+            </a>
+          {% endif %}
+          {% if submission.is_graded %}
+          <div class="mt-3 p-3 bg-light rounded-3">
+            <h6 class="fw-bold">Grade: {{ submission.marks }}/{{ assignment.total_marks }}</h6>
+            {% if submission.feedback %}
+              <p class="text-muted mb-0"><strong>Feedback:</strong> {{ submission.feedback }}</p>
+            {% endif %}
+          </div>
+          {% else %}
+            <div class="alert alert-info mt-3 rounded-3 mb-0">
+              <i class="fas fa-clock me-2"></i>Awaiting grading...
+            </div>
+          {% endif %}
+        {% else %}
+          {% if assignment.due_date >= now and assignment.status == 'active' %}
+            <form method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ form|crispy }}
+              <button type="submit" class="btn btn-primary rounded-pill">
+                <i class="fas fa-paper-plane me-2"></i>Submit Assignment
+              </button>
+            </form>
+          {% else %}
+            <div class="alert alert-warning rounded-3 mb-0">
+              <i class="fas fa-lock me-2"></i>
+              {% if assignment.due_date < now %}Deadline has passed.{% else %}Assignment is closed.{% endif %}
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Teacher: Submissions List -->
+  {% if is_teacher %}
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-header bg-light rounded-top-4 py-3">
+        <h5 class="fw-bold mb-0">
+          <i class="fas fa-inbox me-2"></i>Submissions ({{ submissions.count }})
+        </h5>
+      </div>
+      <div class="list-group list-group-flush rounded-bottom-4">
+        {% for sub in submissions %}
+        <a href="{% url 'grade_submission' sub.pk %}" class="list-group-item list-group-item-action border-0 py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold small">{{ sub.student.get_full_name|default:sub.student.username }}</div>
+              <div class="text-muted" style="font-size:0.75rem;">{{ sub.submitted_at|date:"M d, H:i" }}</div>
+            </div>
+            {% if sub.is_graded %}
+              <span class="badge bg-success">{{ sub.marks }}/{{ assignment.total_marks }}</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Grade</span>
+            {% endif %}
+          </div>
+        </a>
+        {% empty %}
+        <div class="p-4 text-center text-muted small">No submissions yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

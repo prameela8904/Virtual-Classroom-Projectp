@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Grade Submission — Class{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card border-0 shadow rounded-4 mb-4">
+      <div class="card-header bg-success text-white rounded-top-4 py-3">
+        <h4 class="mb-0"><i class="fas fa-star me-2"></i>Grade Submission</h4>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-3 p-3 bg-light rounded-3">
+          <h6 class="fw-bold">{{ submission.assignment.title }}</h6>
+          <p class="text-muted mb-1">
+            <strong>Student:</strong> {{ submission.student.get_full_name|default:submission.student.username }}
+          </p>
+          <p class="text-muted mb-1"><strong>Submitted:</strong> {{ submission.submitted_at|date:"M d, Y H:i" }}</p>
+          <p class="text-muted mb-0"><strong>Total Marks:</strong> {{ submission.assignment.total_marks }}</p>
+        </div>
+        {% if submission.content %}
+        <div class="mb-3">
+          <h6 class="fw-bold">Student's Answer:</h6>
+          <p class="text-muted p-3 bg-light rounded-3">{{ submission.content }}</p>
+        </div>
+        {% endif %}
+        {% if submission.file %}
+        <div class="mb-3">
+          <a href="{{ submission.file.url }}" class="btn btn-outline-primary btn-sm rounded-pill" target="_blank">
+            <i class="fas fa-file me-1"></i>View Submitted File
+          </a>
+        </div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-success rounded-pill">
+              <i class="fas fa-check me-2"></i>Submit Grade
+            </button>
+            <a href="{% url 'assignment_detail' submission.assignment.pk %}" class="btn btn-outline-secondary rounded-pill">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

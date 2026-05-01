@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ type }} — Class{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card border-0 shadow rounded-4">
+      <div class="card-header bg-danger text-white rounded-top-4 py-3">
+        <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h4>
+      </div>
+      <div class="card-body p-4 text-center">
+        <p class="text-muted fs-5 mb-4">
+          Are you sure you want to delete <strong>{{ object }}</strong>?
+          <br><small class="text-danger">This action cannot be undone.</small>
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-3 justify-content-center">
+            <button type="submit" class="btn btn-danger rounded-pill px-4">
+              <i class="fas fa-trash me-2"></i>Yes, Delete
+            </button>
+            <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
